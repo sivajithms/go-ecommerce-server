@@ -1,0 +1,26 @@
+package api
+
+import (
+	"go-ecommerce-app/configs"
+	"go-ecommerce-app/internal/api/rest"
+	"go-ecommerce-app/internal/api/rest/handlers"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+func StartServer(config configs.AppConfig) {
+	app := fiber.New()
+
+	rh := &rest.RestHandler{
+		App: app,
+	}
+
+	setUpRoutes(rh)
+
+	app.Listen(config.ServerPort)
+}
+
+func setUpRoutes(rh *rest.RestHandler) {
+	//user handler
+	handlers.SetUpUserRoutes(rh)
+} 
