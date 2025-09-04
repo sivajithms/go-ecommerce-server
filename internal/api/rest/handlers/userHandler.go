@@ -2,102 +2,126 @@ package handlers
 
 import (
 	"go-ecommerce-app/internal/api/rest"
+	"go-ecommerce-app/internal/dto"
+	"go-ecommerce-app/internal/service"
 	"net/http"
 
 	"github.com/gofiber/fiber/v2"
 )
 
 type UserHandler struct {
+	svc service.UserService
 }
 
 func SetUpUserRoutes(rh *rest.RestHandler) {
 	app := rh.App
 
 	//user instance
-	handler := UserHandler{}
-	
+	svc := service.UserService{}
+	handler := UserHandler{
+		svc: svc,
+	}
+
 	//public endpoints
 	app.Post("/register", handler.Register)
 	app.Post("/login", handler.Login)
-	
+
 	//private endpoints
-	app.Get("/verify", handler.GetVerification);
-	app.Post("/verify", handler.Verify);
-	app.Get("/profile", handler.GetProfile);
-	app.Post("/profile", handler.CreatProfile);
+	app.Get("/verify", handler.GetVerificationCode)
+	app.Post("/verify", handler.Verify)
+	app.Get("/profile", handler.GetProfile)
+	app.Post("/profile", handler.CreateProfile)
 
-	app.Post("/cart", handler.AddToCart);
-	app.Get("/cart", handler.GetCart);
-	app.Get("/order", handler.GetOrder);
-	app.Get("/order/:id", handler.GetOrder);
+	app.Post("/cart", handler.AddToCart)
+	app.Get("/cart", handler.GetCart)
+	app.Get("/order", handler.GetOrder)
+	app.Get("/order/:id", handler.GetOrder)
 
-	app.Get("/become-seller", handler.BecomeSeller);
-
+	app.Get("/become-seller", handler.BecomeSeller)
 
 }
 
 func (h *UserHandler) Register(ctx *fiber.Ctx) error {
+
+	user := dto.UserSignup{}
+
+	err := ctx.BodyParser(&user)
+
+	if err != nil {
+		return ctx.Status(http.StatusBadRequest).JSON(&fiber.Map{
+			"message": "please provide valid inputs",
+		})
+	}
+
+	token, err := h.svc.Signup(user)
+
+	if err != nil {
+		return ctx.Status(http.StatusInternalServerError).JSON(&fiber.Map{
+			"message": "error on signup " + err.Error(),
+		})
+	}
+
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "register",
+		"message": token,
 	})
 }
 
 func (h *UserHandler) Login(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "login",
+		"message": "login",
 	})
 }
 
-func (h *UserHandler) GetVerification(ctx *fiber.Ctx) error {
+func (h *UserHandler) GetVerificationCode(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "GetVerification",
+		"message": "GetVerificationCode",
 	})
 }
 
 func (h *UserHandler) Verify(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "verify",
+		"message": "verify",
 	})
 }
 
-func (h *UserHandler) CreatProfile(ctx *fiber.Ctx) error {
+func (h *UserHandler) CreateProfile(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "CreatProfile",
+		"message": "CreateProfile",
 	})
 }
 
 func (h *UserHandler) GetProfile(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "GetProfile",
+		"message": "GetProfile",
 	})
 }
 
 func (h *UserHandler) AddToCart(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "AddToCart",
+		"message": "AddToCart",
 	})
 }
 
 func (h *UserHandler) GetCart(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "GetCart",
+		"message": "GetCart",
 	})
 }
 
 func (h *UserHandler) CreateOrder(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "CreateOrder",
+		"message": "CreateOrder",
 	})
 }
 
 func (h *UserHandler) GetOrder(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "GetOrder",
+		"message": "GetOrder",
 	})
 }
 
 func (h *UserHandler) BecomeSeller(ctx *fiber.Ctx) error {
 	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message" : "BecomeSeller",
+		"message": "BecomeSeller",
 	})
 }
