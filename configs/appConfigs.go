@@ -9,12 +9,14 @@ import (
 
 type AppConfig struct {
 	ServerPort string
+	Dsn string
 }
 
 func SetupEnv() (cfg AppConfig, err error) {
-	// if os.Getenv("APP_ENV") == "dev" {
+
+	if os.Getenv("APP_ENV") == "dev" {
 		godotenv.Load()
-	// }
+	}
 
 	httport := os.Getenv("HTTP_PORT")
 
@@ -22,5 +24,11 @@ func SetupEnv() (cfg AppConfig, err error) {
 		return AppConfig{}, errors.New("env variables not found")
 	}
 
-	return AppConfig{ServerPort: httport}, nil;
+	Dsn := os.Getenv("DSN")
+
+	if len(Dsn) < 1 {
+		return AppConfig{}, errors.New("env variables not found")
+	}
+
+	return AppConfig{ServerPort: httport, Dsn: Dsn}, nil;
 }

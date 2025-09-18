@@ -8,13 +8,13 @@ import (
 )
 
 func main() {
-	fmt.Println("hello world")
+	fmt.Println("Hello World!!")
 
 	cfg, err := configs.SetupEnv()
 
 	if err != nil {
 		log.Fatalf("config files is not loaded properly", err)
 	}
-	
+
 	api.StartServer(cfg)
 }

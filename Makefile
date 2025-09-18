@@ -1,2 +1,2 @@
 dev:
-    cross-env APP_ENV=dev air
+	 cross-env APP_ENV=dev air
