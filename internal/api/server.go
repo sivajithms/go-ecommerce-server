@@ -31,8 +31,12 @@ func StartServer(config configs.AppConfig) {
 		DB: db,
 	}
 
-	setUpRoutes(rh)
+	app.Get("/", func(c *fiber.Ctx) error {
+		return c.SendString("running")
+    })
 
+	setUpRoutes(rh)
+	
 	app.Listen(config.ServerPort)
 }
 
